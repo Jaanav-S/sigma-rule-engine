@@ -53,3 +53,10 @@ def load_yaml(text):
         lines.append((len(raw) - len(raw.lstrip(" ")), strip_comment(raw).strip()))
     value, pos = parse_block(lines, 0, lines[0][0] if lines else 0)
     return value
+
+
+def split_key(content):
+    m = re.match(r"^((?:'[^']*'|\"[^\"]*\"|[^:'\"])+?):(?:\s+(.*))?$", content)
+    if not m:
+        return None
+    return parse_scalar(m.group(1)) if m.group(1)[0] in "'\"" else m.group(1).strip(), m.group(2)
