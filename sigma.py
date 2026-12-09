@@ -29,3 +29,16 @@ def parse_scalar(text):
     if re.fullmatch(r"-?\d+", text):
         return int(text)
     return text
+
+
+def strip_comment(line):
+    quote = None
+    for i, ch in enumerate(line):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
+            return line[:i].rstrip()
+    return line.rstrip()
