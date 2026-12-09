@@ -42,3 +42,14 @@ def strip_comment(line):
         elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
             return line[:i].rstrip()
     return line.rstrip()
+
+
+def load_yaml(text):
+    """Parse the YAML subset used by Sigma rules."""
+    lines = []
+    for raw in text.splitlines():
+        if raw.strip() in ("---", "...") or not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        lines.append((len(raw) - len(raw.lstrip(" ")), strip_comment(raw).strip()))
+    value, pos = parse_block(lines, 0, lines[0][0] if lines else 0)
+    return value
