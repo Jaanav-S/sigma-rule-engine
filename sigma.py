@@ -60,3 +60,9 @@ def split_key(content):
     if not m:
         return None
     return parse_scalar(m.group(1)) if m.group(1)[0] in "'\"" else m.group(1).strip(), m.group(2)
+
+
+def parse_block(lines, pos, indent):
+    if lines[pos][1].startswith("- ") or lines[pos][1] == "-":
+        return parse_list(lines, pos, indent)
+    return parse_map(lines, pos, indent)
