@@ -66,3 +66,20 @@ def parse_block(lines, pos, indent):
     if lines[pos][1].startswith("- ") or lines[pos][1] == "-":
         return parse_list(lines, pos, indent)
     return parse_map(lines, pos, indent)
+
+
+def parse_value(lines, pos, rest, indent):
+    """Value after 'key:'; may be inline, a block scalar, or a nested block."""
+    if rest in ("|", ">", "|-", ">-"):
+        parts = []
+        while pos < len(lines) and lines[pos][0] > indent:
+            parts.append(lines[pos][1])
+            pos += 1
+        return ("\n" if rest.startswith("|") else " ").join(parts), pos
+    if rest is not None and rest != "":
+        return parse_scalar(rest), pos
+    if pos < len(lines) and lines[pos][0] > indent:
+        return parse_block(lines, pos, lines[pos][0])
+    if pos < len(lines) and lines[pos][0] == indent and lines[pos][1].startswith("- "):
+        return parse_list(lines, pos, indent)  # list at same indent as its key
+    return None, pos
