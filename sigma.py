@@ -175,3 +175,17 @@ def search_matches(event, search):
         blob = " ".join(str(v) for v in event.values())
         return any(value_matches(blob, k, ["contains"]) for k in search)
     raise SigmaError(f"unsupported search definition: {search!r}")
+
+
+TOKEN = re.compile(r"\s*(\(|\)|[A-Za-z0-9_*]+)")
+
+
+def tokenize(condition):
+    tokens, pos = [], 0
+    while pos < len(condition.strip()):
+        m = TOKEN.match(condition, pos)
+        if not m:
+            raise SigmaError(f"bad condition near {condition[pos:]!r}")
+        tokens.append(m.group(1))
+        pos = m.end()
+    return tokens
