@@ -156,3 +156,11 @@ def value_matches(actual, expected, modifiers):
     elif "endswith" in modifiers:
         body = f".*{body}"
     return re.fullmatch(body, text, re.I | re.S) is not None
+
+
+def field_matches(event, spec, values):
+    name, *modifiers = spec.split("|")
+    actual = event.get(name)
+    values = values if isinstance(values, list) else [values]
+    test = all if "all" in modifiers else any
+    return test(value_matches(actual, v, modifiers) for v in values)
