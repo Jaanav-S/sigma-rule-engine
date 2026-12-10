@@ -94,3 +94,24 @@ def parse_map(lines, pos, indent):
         key, rest = kv
         result[key], pos = parse_value(lines, pos + 1, rest, indent)
     return result, pos
+
+
+def parse_list(lines, pos, indent):
+    result = []
+    while pos < len(lines) and lines[pos][0] == indent and (lines[pos][1].startswith("- ") or lines[pos][1] == "-"):
+        content = lines[pos][1][2:].strip()
+        kv = split_key(content) if content and content[0] not in "'\"[" else None
+        if kv:
+            # "- key: value" starts a mapping whose other keys are indented under the dash
+            inner = [(indent + 2, content)]
+            j = pos + 1
+            while j < len(lines) and lines[j][0] > indent:
+                inner.append(lines[j])
+                j += 1
+            item, _ = parse_map(inner, 0, indent + 2)
+            result.append(item)
+            pos = j
+        else:
+            result.append(parse_scalar(content))
+            pos += 1
+    return result, pos
