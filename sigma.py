@@ -189,3 +189,68 @@ def tokenize(condition):
         tokens.append(m.group(1))
         pos = m.end()
     return tokens
+
+
+class Condition:
+    """Recursive-descent parser: or < and < not < quantifiers/identifiers/parens."""
+
+    def __init__(self, text, names):
+        self.tokens = tokenize(text)
+        self.names = names
+        self.pos = 0
+
+    def peek(self):
+        return self.tokens[self.pos].lower() if self.pos < len(self.tokens) else None
+
+    def take(self):
+        tok = self.tokens[self.pos]
+        self.pos += 1
+        return tok
+
+    def parse(self):
+        node = self.or_expr()
+        if self.pos != len(self.tokens):
+            raise SigmaError(f"unexpected token {self.tokens[self.pos]!r}")
+        return node
+
+    def or_expr(self):
+        node = self.and_expr()
+        while self.peek() == "or":
+            self.take()
+            node = ("or", node, self.and_expr())
+        return node
+
+    def and_expr(self):
+        node = self.not_expr()
+        while self.peek() == "and":
+            self.take()
+            node = ("and", node, self.not_expr())
+        return node
+
+    def not_expr(self):
+        if self.peek() == "not":
+            self.take()
+            return ("not", self.not_expr())
+        return self.atom()
+
+    def atom(self):
+        tok = self.peek()
+        if tok == "(":
+            self.take()
+            node = self.or_expr()
+            if self.peek() != ")":
+                raise SigmaError("missing )")
+            self.take()
+            return node
+        if tok in ("1", "any", "all") and self.pos + 1 < len(self.tokens) and self.tokens[self.pos + 1].lower() == "of":
+            quant = "any" if self.take().lower() in ("1", "any") else "all"
+            self.take()
+            target = self.take()
+            matched = self.names if target.lower() == "them" else [n for n in self.names if fnmatch.fnmatchcase(n, target)]
+            if not matched:
+                raise SigmaError(f"'{target}' matches no search identifiers")
+            return (quant, matched)
+        name = self.take()
+        if name not in self.names:
+            raise SigmaError(f"unknown search identifier {name!r}")
+        return ("ref", name)
