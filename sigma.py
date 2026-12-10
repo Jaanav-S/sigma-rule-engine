@@ -115,3 +115,17 @@ def parse_list(lines, pos, indent):
             result.append(parse_scalar(content))
             pos += 1
     return result, pos
+
+
+def wildcard_regex(value):
+    out = ""
+    i = 0
+    while i < len(value):
+        ch = value[i]
+        if ch == "\\" and i + 1 < len(value) and value[i + 1] in "*?\\":
+            out += re.escape(value[i + 1])
+            i += 2
+            continue
+        out += ".*" if ch == "*" else "." if ch == "?" else re.escape(ch)
+        i += 1
+    return out
