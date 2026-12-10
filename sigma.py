@@ -83,3 +83,14 @@ def parse_value(lines, pos, rest, indent):
     if pos < len(lines) and lines[pos][0] == indent and lines[pos][1].startswith("- "):
         return parse_list(lines, pos, indent)  # list at same indent as its key
     return None, pos
+
+
+def parse_map(lines, pos, indent):
+    result = {}
+    while pos < len(lines) and lines[pos][0] == indent and not lines[pos][1].startswith("- "):
+        kv = split_key(lines[pos][1])
+        if kv is None:
+            raise SigmaError(f"expected 'key: value', got {lines[pos][1]!r}")
+        key, rest = kv
+        result[key], pos = parse_value(lines, pos + 1, rest, indent)
+    return result, pos
