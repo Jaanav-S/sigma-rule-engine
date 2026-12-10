@@ -254,3 +254,18 @@ class Condition:
         if name not in self.names:
             raise SigmaError(f"unknown search identifier {name!r}")
         return ("ref", name)
+
+
+def evaluate(node, results):
+    op = node[0]
+    if op == "ref":
+        return results[node[1]]
+    if op == "not":
+        return not evaluate(node[1], results)
+    if op == "and":
+        return evaluate(node[1], results) and evaluate(node[2], results)
+    if op == "or":
+        return evaluate(node[1], results) or evaluate(node[2], results)
+    if op == "any":
+        return any(results[n] for n in node[1])
+    return all(results[n] for n in node[1])
