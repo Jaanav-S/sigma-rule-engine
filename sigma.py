@@ -164,3 +164,14 @@ def field_matches(event, spec, values):
     values = values if isinstance(values, list) else [values]
     test = all if "all" in modifiers else any
     return test(value_matches(actual, v, modifiers) for v in values)
+
+
+def search_matches(event, search):
+    if isinstance(search, dict):
+        return all(field_matches(event, k, v) for k, v in search.items())
+    if isinstance(search, list):
+        if all(isinstance(item, dict) for item in search):
+            return any(search_matches(event, item) for item in search)
+        blob = " ".join(str(v) for v in event.values())
+        return any(value_matches(blob, k, ["contains"]) for k in search)
+    raise SigmaError(f"unsupported search definition: {search!r}")
