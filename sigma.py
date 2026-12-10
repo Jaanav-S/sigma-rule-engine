@@ -129,3 +129,30 @@ def wildcard_regex(value):
         out += ".*" if ch == "*" else "." if ch == "?" else re.escape(ch)
         i += 1
     return out
+
+
+def value_matches(actual, expected, modifiers):
+    if expected is None:
+        return actual in (None, "")
+    if actual is None:
+        return False
+    if isinstance(expected, (int, bool)) and not modifiers:
+        return str(actual).lower() == str(expected).lower()
+    text, pattern = str(actual), str(expected)
+    if "base64" in modifiers:
+        pattern = base64.b64encode(pattern.encode()).decode()
+    if "re" in modifiers:
+        return re.search(pattern, text) is not None
+    if "cidr" in modifiers:
+        try:
+            return ipaddress.ip_address(text) in ipaddress.ip_network(pattern, strict=False)
+        except ValueError:
+            return False
+    body = wildcard_regex(pattern)
+    if "contains" in modifiers:
+        body = f".*{body}.*"
+    elif "startswith" in modifiers:
+        body = f"{body}.*"
+    elif "endswith" in modifiers:
+        body = f".*{body}"
+    return re.fullmatch(body, text, re.I | re.S) is not None
