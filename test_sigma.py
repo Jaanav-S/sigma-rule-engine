@@ -25,3 +25,8 @@ detection:
     User: 'NT AUTHORITY\SYSTEM'
   condition: all of selection_* and not filter_admin
 """
+
+
+def event(**fields):
+    return {"Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "CommandLine": "powershell.exe -nop -enc SQBFAFgA", "User": "CORP\\jdoe", **fields}
