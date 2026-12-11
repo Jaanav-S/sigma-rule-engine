@@ -299,3 +299,34 @@ class Rule:
             return False
         results = {name: search_matches(event, s) for name, s in self.searches.items()}
         return any(evaluate(c, results) for c in self.conditions)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Run Sigma rules against JSON-lines events")
+    parser.add_argument("rules", help="rule file or directory of .yml files")
+    parser.add_argument("events", help="JSON-lines file")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    path = Path(args.rules)
+    files = sorted(path.glob("**/*.yml")) if path.is_dir() else [path]
+    rules = [Rule.from_yaml(f.read_text(encoding="utf-8")) for f in files]
+    hits = 0
+    with open(args.events, encoding="utf-8") as fh:
+        for number, line in enumerate(fh, 1):
+            if not line.strip():
+                continue
+            event = json.loads(line)
+            for rule in rules:
+                if rule.matches(event):
+                    hits += 1
+                    if args.json:
+                        print(json.dumps({"line": number, "rule": rule.title, "level": rule.level, "event": event}))
+                    else:
+                        print(f"line {number}: [{rule.level}] {rule.title}")
+    if not args.json:
+        print(f"{hits} match(es) from {len(rules)} rule(s)")
+    return 1 if hits else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
