@@ -269,3 +269,33 @@ def evaluate(node, results):
     if op == "any":
         return any(results[n] for n in node[1])
     return all(results[n] for n in node[1])
+
+
+class Rule:
+    def __init__(self, data):
+        self.title = data.get("title", "untitled")
+        self.level = data.get("level", "medium")
+        self.logsource = data.get("logsource") or {}
+        detection = dict(data.get("detection") or {})
+        condition = detection.pop("condition", None)
+        detection.pop("timeframe", None)
+        if not condition or not detection:
+            raise SigmaError(f"rule {self.title!r} needs detection searches and a condition")
+        self.searches = detection
+        conditions = condition if isinstance(condition, list) else [condition]
+        self.conditions = [Condition(c, list(detection)).parse() for c in conditions]
+
+    @classmethod
+    def from_yaml(cls, text):
+        return cls(load_yaml(text))
+
+    def applies_to(self, logsource):
+        if not logsource:
+            return True
+        return all(str(logsource.get(k, v)).lower() == str(v).lower() for k, v in self.logsource.items())
+
+    def matches(self, event, logsource=None):
+        if not self.applies_to(logsource):
+            return False
+        results = {name: search_matches(event, s) for name, s in self.searches.items()}
+        return any(evaluate(c, results) for c in self.conditions)
