@@ -30,3 +30,11 @@ detection:
 def event(**fields):
     return {"Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
             "CommandLine": "powershell.exe -nop -enc SQBFAFgA", "User": "CORP\\jdoe", **fields}
+
+
+def test_yaml_subset():
+    data = load_yaml(ENCODED_PS)
+    assert data["level"] == "high" and data["tags"] == ["attack.execution", "attack.t1059.001"]
+    assert data["detection"]["selection_img"]["Image|endswith"] == ["\\powershell.exe", "\\pwsh.exe"]
+    assert load_yaml("a: [1, 2]\nb: 'it''s'\nc: ~\nd: |\n  line1\n  line2\n") == {
+        "a": [1, 2], "b": "it's", "c": None, "d": "line1\nline2"}
