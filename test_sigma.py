@@ -57,3 +57,12 @@ def test_logsource_filtering():
     rule = Rule.from_yaml(ENCODED_PS)
     assert rule.matches(event(), {"product": "windows", "category": "process_creation"})
     assert not rule.matches(event(), {"product": "linux"})
+
+
+def test_modifiers():
+    assert value_matches("C:\\Temp\\a.exe", "c:\\temp\\\\*", [])   # \\* = backslash then wildcard
+    assert value_matches("2*3", "2\\*3", []) and not value_matches("2x3", "2\\*3", [])  # \* = literal star
+    assert value_matches("10.1.2.3", "10.0.0.0/8", ["cidr"])
+    assert value_matches("abc123", r"^abc\d+$", ["re"])
+    assert value_matches("cmd /c " + "aGVsbG8=", "hello", ["base64", "contains"])
+    assert not value_matches(None, "x", ["contains"]) and value_matches("", None, [])
