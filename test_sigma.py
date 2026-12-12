@@ -51,3 +51,9 @@ def test_rule_matches_and_filters():
     assert not rule.matches(event(User="nt authority\\system"))       # filter, case-insensitive
     assert not rule.matches(event(CommandLine="powershell.exe -File x.ps1"))
     assert rule.matches(event(Image="C:\\Program Files\\PowerShell\\7\\PWSH.EXE"))
+
+
+def test_logsource_filtering():
+    rule = Rule.from_yaml(ENCODED_PS)
+    assert rule.matches(event(), {"product": "windows", "category": "process_creation"})
+    assert not rule.matches(event(), {"product": "linux"})
