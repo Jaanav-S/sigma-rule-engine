@@ -83,3 +83,18 @@ detection:
     assert rule.matches({"CommandLine": "whoami /priv", "Image": "x"})
     assert not rule.matches({"CommandLine": "whoami", "Image": "x"})
     assert rule.matches({"CommandLine": "", "Image": "C:\\Windows\\System32\\net.exe"})
+
+
+def test_keywords_and_parentheses():
+    rule = Rule.from_yaml("""
+title: Keywords
+detection:
+  keywords:
+    - 'mimikatz'
+    - 'sekurlsa'
+  benign:
+    Host: lab-01
+  condition: keywords and not (benign)
+""")
+    assert rule.matches({"Message": "Invoke-Mimikatz loaded", "Host": "srv-02"})
+    assert not rule.matches({"Message": "mimikatz", "Host": "lab-01"})
