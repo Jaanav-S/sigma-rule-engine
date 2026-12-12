@@ -52,3 +52,9 @@ detection:
 Rules are read by a small built-in YAML subset loader (mappings, lists,
 quoted and plain scalars, block text), so the tool has no dependencies.
 It covers the syntax Sigma rules use; it is not a general YAML parser.
+
+## Tests
+
+```
+python -m pytest
+```
