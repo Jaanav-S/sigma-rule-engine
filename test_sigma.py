@@ -66,3 +66,20 @@ def test_modifiers():
     assert value_matches("abc123", r"^abc\d+$", ["re"])
     assert value_matches("cmd /c " + "aGVsbG8=", "hello", ["base64", "contains"])
     assert not value_matches(None, "x", ["contains"]) and value_matches("", None, [])
+
+
+def test_all_modifier_and_or_condition():
+    rule = Rule.from_yaml("""
+title: Recon burst
+detection:
+  sel:
+    CommandLine|contains|all:
+      - whoami
+      - /priv
+  other:
+    Image|endswith: '\\net.exe'
+  condition: sel or other
+""")
+    assert rule.matches({"CommandLine": "whoami /priv", "Image": "x"})
+    assert not rule.matches({"CommandLine": "whoami", "Image": "x"})
+    assert rule.matches({"CommandLine": "", "Image": "C:\\Windows\\System32\\net.exe"})
