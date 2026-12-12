@@ -38,3 +38,8 @@ def test_yaml_subset():
     assert data["detection"]["selection_img"]["Image|endswith"] == ["\\powershell.exe", "\\pwsh.exe"]
     assert load_yaml("a: [1, 2]\nb: 'it''s'\nc: ~\nd: |\n  line1\n  line2\n") == {
         "a": [1, 2], "b": "it's", "c": None, "d": "line1\nline2"}
+
+
+def test_list_of_maps_in_yaml():
+    data = load_yaml("detection:\n  sel:\n    - EventID: 4625\n      LogonType: 10\n    - EventID: 4771\n")
+    assert data["detection"]["sel"] == [{"EventID": 4625, "LogonType": 10}, {"EventID": 4771}]
