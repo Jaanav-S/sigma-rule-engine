@@ -98,3 +98,12 @@ detection:
 """)
     assert rule.matches({"Message": "Invoke-Mimikatz loaded", "Host": "srv-02"})
     assert not rule.matches({"Message": "mimikatz", "Host": "lab-01"})
+
+
+def test_condition_errors():
+    with pytest.raises(SigmaError):
+        Rule({"detection": {"sel": {"a": 1}, "condition": "sel and missing"}})
+    with pytest.raises(SigmaError):
+        Rule({"detection": {"sel": {"a": 1}, "condition": "(sel"}})
+    with pytest.raises(SigmaError):
+        Rule({"detection": {"sel": {"a": 1}, "condition": "1 of nothing_*"}})
